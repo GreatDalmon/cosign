@@ -46,5 +46,3 @@ body{overflow-x:clip}.build{height:260vh}.stage{position:sticky;top:0;min-height
 .speck{position:fixed;width:6px;height:6px;background:var(--neon);pointer-events:none;z-index:30}
 .fly{height:400vh}.fly .camera{position:sticky;top:0;height:100vh;perspective:700px;overflow:hidden}
 .fly section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.hero.swapped .shot{background-image:linear-gradient(#0000 40%,#000c),url(banner-neon.jpg)}.hero.swapped .under{background-image:linear-gradient(#0000 40%,#000c),url(banner.jpg)}
-.swap{position:absolute;right:16px;top:50vh;top:50dvh;transform:translateY(-50%);z-index:3;width:68px;height:68px;border-radius:50%}

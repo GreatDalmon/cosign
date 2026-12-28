@@ -140,24 +140,19 @@ if (front && front.src.includes("-front.")) {
   img.src = front.src.replace("-front.", "-back.");
 }
 
-// Swap: the hidden banner floods out from the button, then becomes the top layer
-const swap = document.querySelector(".swap");
-if (swap) {
-  let busy = false;
-  swap.onclick = () => {
-    if (busy) return;
-    const banner = document.querySelector(".hero");
-    const done = () => swap.setAttribute("aria-pressed", banner.classList.toggle("swapped"));
-    if (calm) return done();
-    busy = true;
-    const shot = banner.querySelector(".shot"), flood = shot.cloneNode(true);
-    flood.setAttribute("aria-hidden", "true");
-    flood.style.backgroundImage = getComputedStyle(banner.querySelector(".under")).backgroundImage;
-    flood.style.pointerEvents = "none";
-    banner.append(flood);
-    const b = banner.getBoundingClientRect(), r = swap.getBoundingClientRect();
-    const at = `at ${r.left - b.left + r.width / 2}px ${r.top - b.top + r.height / 2}px`;
-    flood.animate([{clipPath: `circle(0 ${at})`}, {clipPath: `circle(150% ${at})`}],
-      {duration: 800, easing: "cubic-bezier(.7,0,.2,1)"}).onfinish = () => { done(); flood.remove(); busy = false; };
+// Touch screens: one large bubble drifts on its own and bounces off the edges
+if (hero && !calm && !matchMedia("(hover: hover)").matches) {
+  const under = hero.querySelector(".under");
+  const speed = 190; // pixels per second
+  let x, y, vx = speed * .72, vy = speed * .69, then;
+  const float = now => {
+    const w = hero.clientWidth, h = hero.clientHeight, r = Math.min(w, h) * .3;
+    const dt = Math.min(.05, (now - (then ?? now)) / 1000); then = now;
+    x = (x ?? r) + vx * dt; y = (y ?? r) + vy * dt;
+    if (x < r || x > w - r) { vx = x < r ? Math.abs(vx) : -Math.abs(vx); x = Math.max(r, Math.min(w - r, x)); }
+    if (y < r || y > h - r) { vy = y < r ? Math.abs(vy) : -Math.abs(vy); y = Math.max(r, Math.min(h - r, y)); }
+    under.style.setProperty("--mask", `radial-gradient(circle ${r}px at ${x}px ${y}px,#000 98%,#0000)`);
+    requestAnimationFrame(float);
   };
+  requestAnimationFrame(float);
 }
