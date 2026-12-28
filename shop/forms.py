@@ -18,6 +18,16 @@ class SignUp(UserCreationForm):
 class ProfileForm(forms.ModelForm):
     class Meta: model, fields = Profile, ("name", "phone", "address")
 class ProductForm(forms.ModelForm):
+    photo = forms.ImageField(required=False, label="Upload a photo", widget=forms.FileInput(attrs={"accept": "image/*"}))
+    field_order = ["photo", "photo_url"]
     class Meta: model, exclude = Product, ("designer",)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["photo_url"].label = "No photo file? Paste a link instead"
+    def clean_photo(self):
+        photo = self.cleaned_data.get("photo")
+        if photo and photo.size > 4_000_000:
+            raise forms.ValidationError("Choose a photo under 4 MB.")
+        return photo
 class ReportForm(forms.ModelForm):
     class Meta: model, fields = Report, ("message",)

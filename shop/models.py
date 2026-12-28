@@ -1,5 +1,6 @@
 import uuid
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 User = settings.AUTH_USER_MODEL
 LANES = [("raw", "Raw"), ("heritage", "Heritage"), ("earthy", "Earthy")]
@@ -21,8 +22,13 @@ class Product(models.Model):
     price = models.PositiveIntegerField("price (₦)")
     delivery_fee = models.PositiveIntegerField("delivery fee (₦)")
     stock = models.PositiveIntegerField()
-    photo_url = models.URLField("photo link", blank=True)
+    photo_url = models.CharField("photo link", max_length=300, blank=True,
+        validators=[RegexValidator(r"^(https?://|/photo/)", "Use a link that starts with https://")])
     def __str__(self): return self.title
+
+class Photo(models.Model):  # kept apart so product lists never load image bytes
+    product = models.OneToOneField(Product, models.CASCADE)
+    data = models.BinaryField()
 
 class Order(models.Model):
     STATUS = [(s, s.title()) for s in ("pending", "paid", "packed", "sent", "delivered")]

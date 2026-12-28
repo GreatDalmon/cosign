@@ -1,4 +1,5 @@
-import hashlib, hmac, json
+import hashlib, hmac, io, json, logging, time
+from PIL import Image, ImageOps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
@@ -10,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from .forms import ProductForm, ProfileForm, ReportForm, SignUp
-from .models import LANES, Order, Product, Profile
+from .models import LANES, Order, Photo, Product, Profile
 from .payments import confirm, paystack
 
 def form_page(request, form, title):
@@ -52,12 +53,19 @@ def buy(request, pk):
     p = get_object_or_404(Product, pk=pk, stock__gt=0)
     me = Profile.objects.filter(user=request.user).first()
     if not me: return redirect("profile")
+    email = next((e for e in (request.user.email, request.user.username) if "@" in e), None)
+    if not email:
+        messages.error(request, "This account has no email address. Sign up with an email to buy.")
+        return redirect("product", pk)
     o = Order.objects.create(buyer=request.user, product=p, total=p.price + p.delivery_fee, address=f"{me.name}, {me.phone}, {me.address}")
     try:
-        data = paystack("transaction/initialize", {"email": request.user.username, "amount": o.total * 100,
+        data = paystack("transaction/initialize", {"email": email, "amount": o.total * 100,
             "reference": str(o.reference), "callback_url": request.build_absolute_uri("/paid/")})
-    except OSError:
-        messages.error(request, "Payment could not start. Try again shortly.")
+    except OSError as e:
+        code = getattr(e, "code", None)
+        detail = e.read()[:300] if hasattr(e, "read") else e
+        logging.getLogger(__name__).error("Paystack initialize failed: %s %s", code, detail)
+        messages.error(request, f"Payment could not start (Paystack error {code or 'connection'}).")
         return redirect("product", pk)
     return redirect(data["authorization_url"])
 
@@ -109,10 +117,26 @@ def report(request, pk):
     return form_page(request, form, "Report a problem")
 
 @login_required
-def add_product(request):
+def add_product(request, pk=None):
     if not Profile.objects.filter(user=request.user, is_designer=True).exists(): raise PermissionDenied
-    form = ProductForm(request.POST or None)
+    item = get_object_or_404(Product, pk=pk, designer=request.user) if pk else Product(designer=request.user)
+    form = ProductForm(request.POST or None, request.FILES or None, instance=item)
     if form.is_valid():
-        form.instance.designer = request.user
-        return redirect("product", form.save().pk)
-    return form_page(request, form, "Add a product")
+        item = form.save()
+        if upload := form.cleaned_data["photo"]:
+            upload.seek(0)
+            img = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
+            img.thumbnail((1200, 1200))
+            out = io.BytesIO()
+            img.save(out, "JPEG", quality=82)  # re-encoding also drops location metadata
+            Photo.objects.update_or_create(product=item, defaults={"data": out.getvalue()})
+            item.photo_url = f"/photo/{item.pk}/?v={int(time.time())}"
+            item.save(update_fields=["photo_url"])
+        return redirect("product", item.pk)
+    return form_page(request, form, "Edit product" if pk else "Add a product")
+
+def photo(request, pk):
+    data = get_object_or_404(Photo, product_id=pk).data
+    response = HttpResponse(bytes(data), content_type="image/jpeg")
+    response["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
