@@ -1,14 +1,14 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.getElementById("theme").onclick = () => {
+document.getElementById("theme")?.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("theme", next); } catch {}
-};
+});
 
 // Liquid cursor reveal: a chain of blobs that trail the pointer
 const hero = document.querySelector(".hero");
-if (hero && !calm) {
+if (hero && !calm && matchMedia("(hover: hover)").matches) {
   const under = hero.querySelector(".under");
   const dots = Array.from({length: 7}, () => ({x: -200, y: -200}));
   let x = -200, y = -200, raf = 0;
@@ -78,27 +78,55 @@ if (!calm && "IntersectionObserver" in window) {
 
 // 3D product flip
 const flip = document.querySelector(".flip"), turn = document.getElementById("flip-btn");
-if (flip) turn.onclick = () => flip.classList.toggle("on");
+if (flip && turn) turn.onclick = () => flip.classList.toggle("on");
 
-// Agent swarm: named cursors assemble the section as you scroll
+// Swarm: cursors leave the hive and type each block as you scroll
 const build = document.querySelector(".build");
 if (build && !calm) {
   const stage = build.querySelector(".stage"), parts = [...stage.querySelectorAll("[data-build]")];
-  const bots = ["Layout", "Copy", "Style", "Ship"].map(name => {
-    const c = document.createElement("span");
-    c.className = "bot"; c.setAttribute("aria-hidden", "true"); c.innerHTML = `<b>${name}</b>`;
-    return stage.appendChild(c);
+  const hive = document.createElement("div");
+  const hex = (x, y) => `<path d="M${x} ${y - 11}l10 5.5v11l-10 5.5-10-5.5v-11z"/>`;
+  hive.className = "hive"; hive.setAttribute("aria-hidden", "true");
+  hive.innerHTML = `<svg viewBox="0 0 64 64">${[[32,13],[21,32],[43,32],[32,51]].map(c => hex(...c)).join("")}</svg>`;
+  stage.appendChild(hive);
+  const jobs = parts.map(el => {
+    const chars = [];
+    (el.children.length ? [...el.children] : [el]).forEach(node => {
+      const text = node.textContent;
+      const real = document.createElement("span"), shown = document.createElement("span");
+      real.className = "sr"; real.textContent = text; shown.setAttribute("aria-hidden", "true");
+      text.split(" ").forEach((word, i) => {
+        if (i) shown.append(" ");
+        const w = document.createElement("span"); w.style.whiteSpace = "nowrap";
+        for (const ch of word) { const c = document.createElement("span"); c.textContent = ch; w.append(c); chars.push(c); }
+        shown.append(w);
+      });
+      node.replaceChildren(real, shown);
+    });
+    const bots = [0, 1, 2].map(() => {
+      const b = document.createElement("i"); b.className = "bot"; b.setAttribute("aria-hidden", "true");
+      return stage.appendChild(b);
+    });
+    return {el, chars, bots};
   });
+  const clamp = v => Math.min(1, Math.max(0, v));
   const run = () => {
-    const r = build.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-    parts.forEach((el, i) => {
-      const t = Math.min(1, Math.max(0, p * (parts.length + .5) - i));
-      el.classList.toggle("ghost", t < .6);
-      const tx = el.offsetLeft + el.offsetWidth * (.55 + (i % 2) * .2), ty = el.offsetTop + el.offsetHeight * .5;
-      const sx = i % 2 ? stage.offsetWidth - 70 : 0, sy = i < 2 ? 20 : stage.offsetHeight - 70;
-      const e = 1 - (1 - t) ** 3;
-      bots[i].style.transform = `translate(${sx + (tx - sx) * e}px,${sy + (ty - sy) * e}px)`;
+    const r = build.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const p = clamp(-r.top / (r.height - innerHeight));
+    const h = hive.getBoundingClientRect(), hx = h.left - s.left + h.width / 2, hy = h.top - s.top + h.height / 2;
+    jobs.forEach(({el, chars, bots}, i) => {
+      const t = clamp(p * (jobs.length + .3) - i);
+      const count = Math.round(clamp((t - .2) / .65) * chars.length);
+      chars.forEach((c, k) => c.style.opacity = k < count ? 1 : 0);
+      el.classList.toggle("ghost", count < chars.length);
+      const c = chars[Math.max(0, count - 1)].getBoundingClientRect();
+      const x = (count ? c.right : c.left) - s.left, y = c.top - s.top + c.height / 2;
+      const out = t < .2 ? t / .2 : clamp((1 - t) / .15);
+      bots.forEach((b, k) => {
+        const wob = k * 26, dx = k ? Math.cos(t * 14 + k * 2) * wob : 0, dy = k ? Math.sin(t * 17 + k) * wob : 0;
+        b.style.opacity = out > .02 ? 1 : 0;
+        b.style.transform = `translate(${hx + (x + dx - hx) * out}px,${hy + (y + dy - hy) * out}px) scale(${k ? .65 : 1})`;
+      });
     });
   };
   addEventListener("scroll", run, {passive: true}); addEventListener("resize", run); run();
