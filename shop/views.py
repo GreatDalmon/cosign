@@ -17,12 +17,15 @@ def form_page(request, form, title):
     return render(request, "form.html", {"form": form, "title": title})
 
 def home(request):
-    q, lane, size = (request.GET.get(k, "") for k in ("q", "lane", "size"))
-    items = Product.objects.order_by("-id")
+    q, lane, size, sort, stock, top = (request.GET.get(k, "") for k in ("q", "lane", "size", "sort", "stock", "max"))
+    items = Product.objects.order_by({"low": "price", "high": "-price"}.get(sort, "-id"))
     if q: items = items.filter(Q(title__icontains=q) | Q(brand__icontains=q))
     if lane: items = items.filter(lane=lane)
     if size: items = items.filter(size__iexact=size)
-    return render(request, "home.html", {"items": items[:60], "lanes": LANES, "q": q, "lane": lane, "size": size})
+    if stock: items = items.filter(stock__gt=0)
+    if top.isdecimal() and len(top) < 10: items = items.filter(price__lte=int(top))
+    return render(request, "home.html", {"items": items[:60], "lanes": LANES, "q": q, "lane": lane,
+                  "size": size, "sort": sort, "stock": stock, "max": top})
 
 def product(request, pk):
     return render(request, "product.html", {"p": get_object_or_404(Product, pk=pk)})
