@@ -1,0 +1,11 @@
+:root{--ink:#14142b;--bg:#eef0f6;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--ink);color:#fff}
+header nav{display:flex;gap:16px;align-items:center}header form{margin:0}.logo{font-weight:800;font-size:1.5rem;text-decoration:none}
+main,footer{max-width:960px;margin:auto;padding:20px}h1{font-weight:800;font-size:clamp(2rem,7vw,3.5rem);line-height:1;margin:12px 0 24px}
+input,select,textarea,button{font:inherit;padding:10px;border:2px solid var(--ink);background:var(--card);max-width:100%}
+button{background:var(--ink);color:#fff;cursor:pointer}.link{border:0;padding:0;background:none}
+.search{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{display:flex;flex-direction:column;background:var(--card);padding:12px;text-decoration:none;border-top:14px solid var(--ink)}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover}.raw{border-color:#c4301c}.heritage{border-color:#2438a6}.earthy{border-color:#756027}
+.one{max-width:480px}.row{background:var(--card);padding:12px;margin-bottom:8px}.stack input,.stack textarea,.stack select{display:block;width:100%;max-width:420px}
