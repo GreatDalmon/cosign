@@ -37,8 +37,9 @@ def signup(request):
     form = SignUp(request.POST or None)
     if form.is_valid():
         user = form.save()
-        if request.GET.get("sell") == "1":  # came from "Sell on Cosign"
-            Profile.objects.create(user=user, name="", phone="", address="", is_designer=True)
+        if request.GET.get("sell") == "1":  # seller request: a superuser approves it
+            Profile.objects.create(user=user, name="", phone="", address="")
+            messages.success(request, "Seller request received. You can list pieces once approved.")
         login(request, user)
         return redirect("profile")
     return form_page(request, form, "Create account")

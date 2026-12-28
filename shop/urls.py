@@ -2,9 +2,11 @@ from django.shortcuts import redirect, render
 from django.urls import path
 from django.views.generic import TemplateView as T
 from . import views as v
+from .dashboard import dashboard
 urlpatterns = [
     path("", lambda r: redirect("home") if r.user.is_authenticated else render(r, "enter.html")),
     path("shop/", v.home, name="home"), path("p/<int:pk>/", v.product, name="product"),
+    path("studio/dashboard/", dashboard, name="dashboard"),
     path("signup/", v.signup, name="signup"), path("profile/", v.profile, name="profile"),
     path("buy/<int:pk>/", v.buy, name="buy"), path("paid/", v.paid), path("paystack/webhook/", v.webhook),
     path("orders/", v.orders, name="orders"), path("orders/<int:pk>/next/", v.advance, name="advance"),
