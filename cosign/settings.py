@@ -1,12 +1,14 @@
 import os
 from pathlib import Path
 import dj_database_url
+from dotenv import load_dotenv
+load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv("DEBUG") == "1"
 SECRET_KEY = os.getenv("SECRET_KEY") or ("dev-only" if DEBUG else None)
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", ".vercel.app,localhost,127.0.0.1").split(",")
 CSRF_TRUSTED_ORIGINS = [f"https://{'*' + h if h.startswith('.') else h}" for h in ALLOWED_HOSTS]
-INSTALLED_APPS = ["django.contrib." + a for a in ("admin", "auth", "contenttypes", "sessions", "messages", "staticfiles")] + ["shop"]
+INSTALLED_APPS = ["django.contrib." + a for a in ("admin", "auth", "contenttypes", "sessions", "messages", "staticfiles", "humanize")] + ["shop"]
 MIDDLEWARE = [f"django.{m}" for m in (
     "middleware.security.SecurityMiddleware", "contrib.sessions.middleware.SessionMiddleware",
     "middleware.common.CommonMiddleware", "middleware.csrf.CsrfViewMiddleware",
