@@ -4,4 +4,4 @@
 <a href="{% url 'report' o.pk %}">Report a problem</a></div>{% empty %}<p>No orders yet. <a href="{% url 'home' %}">See the drops</a>.</p>{% endfor %}
 {% if sales %}<h2>Your sales</h2>{% for o in sales %}<div class="row"><b>{{ o.product }}</b> {{ o.get_status_display }}. Send to {{ o.address }}
 {% if o.status == "paid" or o.status == "packed" %}<form method="post" action="{% url 'advance' o.pk %}">{% csrf_token %}<button>{% if o.status == "paid" %}Mark packed{% else %}Mark sent{% endif %}</button></form>{% endif %}</div>{% endfor %}{% endif %}
-{% if user.profile.is_designer %}<p><a href="{% url 'add' %}">Add a product</a></p>{% endif %}{% endblock %}
+{% endblock %}

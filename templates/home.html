@@ -1,5 +1,9 @@
-{% extends "base.html" %}{% block cls %}{% if lane %}lane-{{ lane }}{% endif %}{% endblock %}{% block body %}<h1>Made here. Worn loud.</h1><p>Independent designers. Original pieces. Nigerian creativity.</p>
-<p><a class="btn" href="#drops">Explore the drops</a> <a class="btn line" href="{% url 'signup' %}">Sell on Cosign</a></p>
+{% extends "base.html" %}{% block cls %}{% if lane %}lane-{{ lane }}{% endif %}{% endblock %}{% block body %}<p class="eyebrow">The culture marketplace · Nigeria</p>
+<h1>Wear the underground</h1><p>Independent designers. Original pieces. Nigerian creativity.</p>
+<p class="cta"><a class="btn" href="#drops">Explore the drops</a> <a class="btn line" href="{% url 'community' %}">Find your next link-up</a>
+{% if not user.is_authenticated %}<a href="{% url 'signup' %}?sell=1">Sell on Cosign</a>{% endif %}</p>
+<div class="ticker" aria-hidden="true"><div>Sound · Scene / Cosign the culture / No gatekeeping / Sound · Scene / Cosign the culture / No gatekeeping / </div></div>
+{% if user.profile.is_designer %}<a class="studio" href="{% url 'add' %}"><b>+</b><span><strong>Add a product</strong>Upload a photo and list your next drop</span></a>{% endif %}
 {% if not request.GET and items|length > 2 %}<section class="ring-wrap" aria-label="Latest drops"><div class="ring">
 {% for p in items|slice:":8" %}<a href="{% url 'product' p.pk %}">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="">{% endif %}<span>{{ p.title }}</span><span>₦{{ p.price }}</span></a>{% endfor %}
 </div></section><div class="turn"><button type="button" data-turn="1">Previous</button><button type="button" data-turn="-1">Next</button></div>{% endif %}
