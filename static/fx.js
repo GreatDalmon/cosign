@@ -1,10 +1,24 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.getElementById("theme")?.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("theme", next); } catch {}
+document.getElementById("theme")?.addEventListener("click", e => {
+  const root = document.documentElement, next = root.dataset.theme === "dark" ? "light" : "dark";
+  const apply = () => { root.dataset.theme = next; try { localStorage.setItem("theme", next); } catch {} };
+  if (calm || !document.startViewTransition) return apply();
+  const r = e.currentTarget.getBoundingClientRect(), at = `at ${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+  document.startViewTransition(apply).ready.then(() => root.animate(
+    {clipPath: [`circle(0 ${at})`, `circle(150% ${at})`]},
+    {duration: 600, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)"}));
 });
+
+// Collapsed menu on phones
+const menu = document.getElementById("menu");
+if (menu) menu.onclick = () => menu.setAttribute("aria-expanded", document.getElementById("nav").classList.toggle("open"));
+
+// Spotlight that follows the cursor across product cards
+document.querySelectorAll(".card").forEach(c => c.addEventListener("pointermove", e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px");
+}));
 
 // Liquid cursor reveal: a chain of blobs that trail the pointer
 const hero = document.querySelector(".hero");
