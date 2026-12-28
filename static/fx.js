@@ -170,3 +170,43 @@ if (hero && !calm && !matchMedia("(hover: hover)").matches) {
   };
   requestAnimationFrame(float);
 }
+
+// Text decode: headline letters scramble, then settle left to right
+if (!calm) document.querySelectorAll("main h1:not([data-build])").forEach(h => {
+  const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), parts = [];
+  while (walker.nextNode()) parts.push([walker.currentNode, walker.currentNode.textContent]);
+  h.setAttribute("aria-label", h.innerText.replace(/\s+/g, " "));
+  const pool = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&", total = parts.reduce((n, p) => n + p[1].length, 0);
+  let start;
+  const step = now => {
+    start ??= now;
+    let solved = Math.floor((now - start) / 1100 * total);
+    parts.forEach(([node, text]) => {
+      node.textContent = [...text].map((ch, i) => i < solved || /\s/.test(ch) ? ch : pool[Math.random() * pool.length | 0]).join("");
+      solved -= text.length;
+    });
+    if (now - start < 1100) requestAnimationFrame(step); else parts.forEach(([node, text]) => node.textContent = text);
+  };
+  requestAnimationFrame(step);
+});
+
+// Logo animation between "ENTER COSIGN?" and the shop
+const enter = document.querySelector(".enter");
+if (enter && !calm) {
+  enter.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (document.querySelector(".intro")) return;
+    const intro = document.createElement("div"), mark = document.createElement("i");
+    intro.className = "intro"; intro.setAttribute("aria-hidden", "true"); intro.append(mark); document.body.append(intro);
+    intro.animate([{opacity: 0}, {opacity: 1}], 250);
+    mark.animate([
+      {transform: "scale(.2) rotate(-180deg)", opacity: 0},
+      {transform: "scale(1) rotate(0)", opacity: 1, offset: .35},
+      {transform: "scale(1.12)", filter: "drop-shadow(0 0 30px #39ff14)", offset: .55},
+      {transform: "scale(1)", opacity: 1, offset: .75},
+      {transform: "scale(9)", opacity: 0}
+    ], {duration: 2600, easing: "ease-in-out", fill: "forwards"}).onfinish = () => location.href = enter.href;
+  });
+  addEventListener("pageshow", () => document.querySelector(".intro")?.remove()); // back button
+}

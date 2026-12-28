@@ -58,7 +58,6 @@ header nav a:hover,header nav button.link:hover{background:var(--neon);color:#06
  header nav a,header nav button.link{justify-content:flex-start;width:100%;padding:0 10px}}
 button:active,.btn:active{transform:scale(.95)}button,.btn{transition:transform .2s cubic-bezier(.3,2,.5,1)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-.card{background-image:radial-gradient(180px at var(--mx,-300px) var(--my,-300px),#39ff1438,transparent)}
 .eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:13px;margin:0}h1{text-transform:uppercase}.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .ticker{overflow:hidden;white-space:nowrap;background:var(--neon);color:#061003;font-weight:800;text-transform:uppercase;padding:8px 0;margin:20px 0}.ticker div{display:inline-block;animation:run 18s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
 .studio{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:24px;border:2px dashed var(--neon);background:var(--card);text-decoration:none}.studio b{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--neon);color:#061003;font-size:32px}.studio strong{display:block;font-size:1.3rem}
@@ -71,3 +70,6 @@ button:active,.btn:active{transform:scale(.95)}button,.btn{transition:transform 
 .card.earthy{border-radius:34px 8px 34px 8px;padding:14px 14px 20px;box-shadow:0 14px 28px #0003}.card.earthy img{border-radius:26px 6px 26px 6px;aspect-ratio:1}
 .lane-raw .flip>div{border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}.lane-heritage .flip>div{border:1px solid var(--ink);border-radius:200px 200px 0 0;overflow:hidden}.lane-earthy .flip>div{border-radius:60px 12px;overflow:hidden}
 footer{border-top:1px solid var(--line)}
+.card{position:relative}.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px at var(--mx,50%) var(--my,50%),#39ff1466,transparent 70%)}.card:hover::after{opacity:1}
+.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#070a07}
+.intro i{width:min(56vw,300px);aspect-ratio:1;background:#39ff14;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
