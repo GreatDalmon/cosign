@@ -139,3 +139,25 @@ if (front && front.src.includes("-front.")) {
   img.onload = () => { const back = document.querySelector(".flip .back"); back.style.padding = 0; back.replaceChildren(img); };
   img.src = front.src.replace("-front.", "-back.");
 }
+
+// Swap: the hidden banner floods out from the button, then becomes the top layer
+const swap = document.querySelector(".swap");
+if (swap) {
+  let busy = false;
+  swap.onclick = () => {
+    if (busy) return;
+    const banner = document.querySelector(".hero");
+    const done = () => swap.setAttribute("aria-pressed", banner.classList.toggle("swapped"));
+    if (calm) return done();
+    busy = true;
+    const shot = banner.querySelector(".shot"), flood = shot.cloneNode(true);
+    flood.setAttribute("aria-hidden", "true");
+    flood.style.backgroundImage = getComputedStyle(banner.querySelector(".under")).backgroundImage;
+    flood.style.pointerEvents = "none";
+    banner.append(flood);
+    const b = banner.getBoundingClientRect(), r = swap.getBoundingClientRect();
+    const at = `at ${r.left - b.left + r.width / 2}px ${r.top - b.top + r.height / 2}px`;
+    flood.animate([{clipPath: `circle(0 ${at})`}, {clipPath: `circle(150% ${at})`}],
+      {duration: 800, easing: "cubic-bezier(.7,0,.2,1)"}).onfinish = () => { done(); flood.remove(); busy = false; };
+  };
+}
