@@ -6,6 +6,10 @@ from .models import Product, Profile, Report
 class SignUp(UserCreationForm):
     email = forms.EmailField()
     class Meta: model, fields = User, ("email",)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].help_text = "At least 8 characters. Avoid common or number-only passwords."
+        self.fields["password2"].help_text = ""
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
         if User.objects.filter(username=email).exists():
