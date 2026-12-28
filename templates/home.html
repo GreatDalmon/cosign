@@ -1,15 +1,18 @@
-{% extends "base.html" %}{% block body %}<section class="hero"><div class="shot"><h1>Made here.<br>Worn loud.</h1></div>
-<div class="under" aria-hidden="true"><p class="big">Cosign<br>the maker.</p></div></section>
-{% if not q and not size and not lane and items|length > 2 %}<section class="ring-wrap" aria-label="Latest drops"><div class="ring">
+{% extends "base.html" %}{% block body %}<h1>Made here. Worn loud.</h1><p>Independent designers. Original pieces. Nigerian creativity.</p>
+<p><a class="btn" href="#drops">Explore the drops</a> <a class="btn line" href="{% url 'signup' %}">Sell on Cosign</a></p>
+{% if not request.GET and items|length > 2 %}<section class="ring-wrap" aria-label="Latest drops"><div class="ring">
 {% for p in items|slice:":8" %}<a href="{% url 'product' p.pk %}">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="">{% endif %}<span>{{ p.title }}</span><span>₦{{ p.price }}</span></a>{% endfor %}
 </div></section><div class="turn"><button type="button" data-turn="1">Previous</button><button type="button" data-turn="-1">Next</button></div>{% endif %}
-<form class="search"><input name="q" value="{{ q }}" placeholder="Brand or item"><input name="size" value="{{ size }}" placeholder="Size">
-<select name="lane"><option value="">All lanes</option>{% for k,n in lanes %}<option value="{{ k }}" {% if k == lane %}selected{% endif %}>{{ n }}</option>{% endfor %}</select><button>Search</button></form>
+<form class="search" id="drops"><input name="q" value="{{ q }}" placeholder="Brand or item" aria-label="Brand or item"><input name="size" value="{{ size }}" placeholder="Size" aria-label="Size">
+<select name="lane" aria-label="Lane"><option value="">All lanes</option>{% for k,n in lanes %}<option value="{{ k }}" {% if k == lane %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+<input name="max" type="number" min="0" value="{{ max }}" placeholder="Max price (₦)" aria-label="Maximum price in naira">
+<select name="sort" aria-label="Sort"><option value="">Newest</option><option value="low" {% if sort == "low" %}selected{% endif %}>Lowest price</option><option value="high" {% if sort == "high" %}selected{% endif %}>Highest price</option></select>
+<label><input type="checkbox" name="stock" value="1" {% if stock %}checked{% endif %}> In stock only</label><button>Search</button></form>
 <div class="grid">{% for p in items %}<a class="card {{ p.lane }}" href="{% url 'product' p.pk %}">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="{{ p.title }}" loading="lazy">{% endif %}
-<b>{{ p.title }}</b><span>{{ p.brand }}, size {{ p.size }}</span><span>₦{{ p.price }}</span></a>{% empty %}<p>No pieces match. Clear the search to see all drops.</p>{% endfor %}</div>
+{% if not p.stock %}<em>Sold out</em>{% elif p.stock < 4 %}<em>Low stock</em>{% endif %}<b>{{ p.title }}</b><span>{{ p.brand }}, size {{ p.size }}</span><span>₦{{ p.price }}</span></a>{% empty %}<p>No pieces match. Clear the search to see all drops.</p>{% endfor %}</div>
 <section class="build"><div class="stage">
 <h2 data-build>One home for the culture</h2>
 <div data-build><h3>Shop drops</h3><p>Buy directly from Nigerian designers and vendors.</p></div>
-<div data-build><h3>Sell your work</h3><p>Get approved, list a piece and receive orders.</p></div>
+<div data-build><h3>Sell your work</h3><p>Create an account, get designer approval, then list your pieces.</p></div>
 <div data-build><h3>Artists and community</h3><p>Music links, group chat and private circles are coming.</p></div>
 </div></section>{% endblock %}
