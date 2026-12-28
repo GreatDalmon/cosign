@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Drops from Nigerian designers</h1>
+<form class="search"><input name="q" value="{{ q }}" placeholder="Brand or item"><input name="size" value="{{ size }}" placeholder="Size">
+<select name="lane"><option value="">All lanes</option>{% for k,n in lanes %}<option value="{{ k }}" {% if k == lane %}selected{% endif %}>{{ n }}</option>{% endfor %}</select><button>Search</button></form>
+<div class="grid">{% for p in items %}<a class="card {{ p.lane }}" href="{% url 'product' p.pk %}">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="{{ p.title }}" loading="lazy">{% endif %}
+<b>{{ p.title }}</b><span>{{ p.brand }}, size {{ p.size }}</span><span>₦{{ p.price }}</span></a>{% empty %}<p>No pieces match. Clear the search to see all drops.</p>{% endfor %}</div>{% endblock %}

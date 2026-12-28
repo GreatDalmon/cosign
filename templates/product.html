@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<article class="card {{ p.lane }} one">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="{{ p.title }}">{% endif %}
+<h1>{{ p.title }}</h1><p>{{ p.brand }}, size {{ p.size }}, {{ p.get_lane_display }} lane</p><p><b>₦{{ p.price }}</b> plus ₦{{ p.delivery_fee }} delivery. {{ p.stock }} in stock.</p>
+{% if not p.stock %}<p>Sold out.</p>{% elif user.is_authenticated %}<form method="post" action="{% url 'buy' p.pk %}">{% csrf_token %}<button>Pay now</button></form>
+{% else %}<a href="{% url 'login' %}?next={{ request.path }}">Log in to buy</a>{% endif %}</article>{% endblock %}
