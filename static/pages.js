@@ -55,8 +55,8 @@ if (genies.length && !still) {
     const top = el.parentElement.getBoundingClientRect().top + el.offsetTop - el.parentElement.offsetTop;
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const t = atEnd ? 1 : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * .4)));
-    el.style.clipPath = `polygon(0 0,100% 0,${60 + 40 * t}% 100%,${40 - 40 * t}% 100%)`;
-    el.style.transform = `scaleY(${.6 + .4 * t})`;
+    el.style.clipPath = `polygon(0 0,100% 0,${94 + 6 * t}% 100%,${6 - 6 * t}% 100%)`;
+    el.style.transform = `scaleY(${.9 + .1 * t})`;
   });
   addEventListener("scroll", run, {passive: true}); addEventListener("resize", run); run();
 }
@@ -88,7 +88,7 @@ if (flight && !still) {
     layers.forEach((el, i) => {
       const d = i - at;
       el.style.transform = `translateZ(${-d * 900}px)`;
-      el.style.opacity = d < 0 ? Math.max(0, 1 + d * 2) : Math.max(0, 1 - d * .75);
+      el.style.opacity = d < 0 ? Math.max(0, 1 + d * 2) : Math.max(0, 1 - d * 2);
       el.style.pointerEvents = Math.abs(d) < .5 ? "auto" : "none";
       el.style.visibility = d < -.5 ? "hidden" : "visible";
     });

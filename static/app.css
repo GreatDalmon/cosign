@@ -25,7 +25,7 @@ button{background:var(--neon);color:#061003;border-color:var(--neon);font-weight
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .logo{display:flex;align-items:center;gap:8px}.logo i{width:30px;height:30px;background:currentColor;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
 .hero{min-height:440px}.hero .shot{color:#fff;align-items:flex-end;background:linear-gradient(#0000 40%,#000c),url(banner.jpg) 70% 20%/cover}
-body{overflow-x:clip}.build{height:260vh}.stage{position:sticky;top:0;min-height:100vh;display:grid;gap:12px;align-content:center}
+body{overflow-x:clip}.build{height:180vh}.stage{position:sticky;top:0;min-height:100vh;display:grid;gap:12px;align-content:center}
 .stage>*{margin:0}.stage>div{padding:16px;border:1px solid var(--line);border-left:8px solid var(--neon);background:var(--card);transition:.3s}.stage h3,.stage p{margin:0}
 .stage h2{font-size:clamp(1.8rem,6vw,3.4rem);line-height:1;transition:.3s}
 .stage{padding-top:80px}.stage .ghost{background:none;border:2px dashed var(--line)}
@@ -50,9 +50,8 @@ header{align-items:center;position:relative;z-index:10}header nav{display:flex;g
 header nav a,header nav button.link{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:42px;height:42px;text-decoration:none}
 header nav svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header nav a:hover,header nav button.link:hover{background:var(--neon);color:#061003}
-@media (min-width:761px){header nav span{position:absolute;top:100%;left:50%;transform:translate(-50%,-4px);white-space:nowrap;font-size:14px;padding:4px 10px;background:var(--neon);color:#061003;opacity:0;pointer-events:none;transition:.18s}
- header nav :is(a,button):is(:hover,:focus-visible) span{opacity:1;transform:translate(-50%,4px)}header nav form:last-child span{left:auto;right:0;transform:none}}
-@media (max-width:760px){#menu{display:grid;gap:5px;background:none;border:0;padding:10px}#menu i{width:26px;height:3px;background:var(--ink);transition:.25s}
+@media (min-width:901px){header nav a,header nav button.link{gap:6px;padding:0 8px;font-size:15px}}
+@media (max-width:900px){#menu{display:grid;gap:5px;background:none;border:0;padding:10px}#menu i{width:26px;height:3px;background:var(--ink);transition:.25s}
  #menu[aria-expanded=true] i:nth-child(1){transform:translateY(8px) rotate(45deg)}#menu[aria-expanded=true] i:nth-child(2){opacity:0}#menu[aria-expanded=true] i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
  header nav{display:none;position:absolute;top:100%;right:0;left:0;flex-direction:column;align-items:stretch;background:var(--bg);border-bottom:3px solid var(--neon);padding:8px 16px}header nav.open{display:flex}
  header nav a,header nav button.link{justify-content:flex-start;width:100%;padding:0 10px}}
@@ -84,3 +83,10 @@ input[type=checkbox]{accent-color:var(--neon);width:18px;height:18px}
 .intro.glitch i{animation:glitch .18s steps(2) infinite}
 @keyframes glitch{0%{translate:-12px 0;filter:drop-shadow(8px 0 #f0f) drop-shadow(-8px 0 #0ff)}50%{translate:10px -4px;clip-path:inset(20% 0 35% 0)}100%{translate:0;filter:drop-shadow(-6px 0 #f0f)}}
 footer #theme{display:inline-flex;gap:8px;align-items:center;margin-right:16px}footer #theme svg{width:20px;fill:none;stroke:currentColor}
+.logo{text-decoration:none;font-weight:800;font-size:1.4rem}
+.swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:24px;padding-bottom:8px}
+.swipe a{flex:0 0 200px;scroll-snap-align:start;text-decoration:none}.swipe img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.more summary{cursor:pointer;padding:10px 14px;border:1px solid var(--line)}.more[open]{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.more[open] summary{flex-basis:100%}
+#flip-btn{background:none;color:inherit}
+@media (min-width:761px){.detail{display:grid;grid-template-columns:420px 1fr;gap:40px;align-items:start}}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none}}

@@ -131,10 +131,10 @@ if (build && !calm) {
     jobs.forEach(({el, chars, bots}, i) => {
       const t = clamp(p * (jobs.length + .3) - i);
       const count = Math.round(clamp((t - .2) / .65) * chars.length);
-      chars.forEach((c, k) => c.style.opacity = k < count ? 1 : 0);
+      chars.forEach((c, k) => c.style.opacity = k < count ? 1 : .35);
       el.classList.toggle("ghost", count < chars.length);
       const c = chars[Math.max(0, count - 1)].getBoundingClientRect();
-      const x = (count ? c.right : c.left) - s.left, y = c.top - s.top + c.height / 2;
+      const x = (count ? c.right : c.left) - s.left, y = c.bottom - s.top + 2;
       const out = t < .2 ? t / .2 : clamp((1 - t) / .15);
       bots.forEach((b, k) => {
         const wob = k * 26, dx = k ? Math.cos(t * 14 + k * 2) * wob : 0, dy = k ? Math.sin(t * 17 + k) * wob : 0;
