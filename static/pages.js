@@ -96,3 +96,16 @@ if (flight && !still) {
   addEventListener("scroll", run, {passive: true}); addEventListener("resize", run); run();
 }
 })();
+
+// Shrink photos in the browser so phone pictures upload quickly and stay under the limit
+document.querySelectorAll('input[type=file][accept="image/*"]').forEach(input => input.addEventListener("change", async () => {
+  try {
+    const bmp = await createImageBitmap(input.files[0], {imageOrientation: "from-image"});
+    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = bmp.width * k; c.height = bmp.height * k;
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .82));
+    const list = new DataTransfer(); list.items.add(new File([blob], "photo.jpg", {type: "image/jpeg"}));
+    input.files = list.files;
+  } catch {} // keep the original file; the server checks it
+}));
