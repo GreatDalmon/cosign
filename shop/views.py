@@ -32,9 +32,14 @@ def product(request, pk):
     return render(request, "product.html", {"p": get_object_or_404(Product, pk=pk)})
 
 def signup(request):
+    if request.user.is_authenticated:
+        return redirect("home")
     form = SignUp(request.POST or None)
     if form.is_valid():
-        login(request, form.save())
+        user = form.save()
+        if request.GET.get("sell") == "1":  # came from "Sell on Cosign"
+            Profile.objects.create(user=user, name="", phone="", address="", is_designer=True)
+        login(request, user)
         return redirect("profile")
     return form_page(request, form, "Create account")
 
@@ -52,7 +57,7 @@ def profile(request):
 def buy(request, pk):
     p = get_object_or_404(Product, pk=pk, stock__gt=0)
     me = Profile.objects.filter(user=request.user).first()
-    if not me: return redirect("profile")
+    if not (me and me.name and me.phone and me.address): return redirect("profile")
     email = next((e for e in (request.user.email, request.user.username) if "@" in e), None)
     if not email:
         messages.error(request, "This account has no email address. Sign up with an email to buy.")
