@@ -198,7 +198,7 @@ if (enter && !calm) {
     e.preventDefault();
     if (document.querySelector(".intro")) return;
     const intro = document.createElement("div"), mark = document.createElement("i");
-    intro.className = "intro"; intro.setAttribute("aria-hidden", "true"); intro.append(mark); document.body.append(intro);
+    intro.className = "intro glitch"; intro.setAttribute("aria-hidden", "true"); intro.append(mark); document.body.append(intro);
     intro.animate([{opacity: 0}, {opacity: 1}], 250);
     mark.animate([
       {transform: "scale(.2) rotate(-180deg)", opacity: 0},
@@ -210,3 +210,8 @@ if (enter && !calm) {
   });
   addEventListener("pageshow", () => document.querySelector(".intro")?.remove()); // back button
 }
+
+// Changing lane keeps the page where it is
+document.querySelectorAll(".lanes a").forEach(a => a.addEventListener("click", () => sessionStorage.setItem("y", scrollY)));
+const keptY = sessionStorage.getItem("y");
+if (keptY !== null) { sessionStorage.removeItem("y"); addEventListener("load", () => scrollTo(0, +keptY)); }
