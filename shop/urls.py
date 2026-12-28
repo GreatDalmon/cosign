@@ -1,0 +1,13 @@
+from django.urls import path
+from django.views.generic import TemplateView as T
+from . import views as v
+urlpatterns = [
+    path("", v.home, name="home"), path("p/<int:pk>/", v.product, name="product"),
+    path("signup/", v.signup, name="signup"), path("profile/", v.profile, name="profile"),
+    path("buy/<int:pk>/", v.buy, name="buy"), path("paid/", v.paid), path("paystack/webhook/", v.webhook),
+    path("orders/", v.orders, name="orders"), path("orders/<int:pk>/next/", v.advance, name="advance"),
+    path("orders/<int:pk>/report/", v.report, name="report"), path("studio/add/", v.add_product, name="add"),
+    path("terms/", T.as_view(template_name="terms.html"), name="terms"),
+    path("offline/", T.as_view(template_name="offline.html")),
+    path("sw.js", T.as_view(template_name="sw.js", content_type="application/javascript")),
+]
