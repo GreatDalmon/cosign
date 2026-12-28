@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% block cls %}lane-{{ p.lane }}{% endblock %}{% block body %}<article><div class="flip"><div class="front">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="{{ p.title }}">{% else %}<h1 style="padding:20px">{{ p.brand }}</h1>{% endif %}</div>
-<div class="back"><h2>{{ p.brand }}</h2><p>Size {{ p.size }}<br>{{ p.get_lane_display }} lane<br>Delivery ₦{{ p.delivery_fee }}</p></div></div>
+{% extends "base.html" %}{% load humanize %}{% block cls %}lane-{{ p.lane }}{% endblock %}{% block body %}<article class="detail"><div><div class="flip"><div class="front">{% if p.photo_url %}<img src="{{ p.photo_url }}" alt="{{ p.title }}">{% else %}<h1 style="padding:20px">{{ p.brand }}</h1>{% endif %}</div>
+<div class="back"><h2>{{ p.brand }}</h2><p>Size {{ p.size }}<br>{{ p.get_lane_display }} lane<br>Delivery ₦{{ p.delivery_fee|intcomma }}</p></div></div>
 {% if user == p.designer %}<p><a href="{% url 'edit' p.pk %}">Edit this piece or add a photo</a></p>{% endif %}
-<p><button type="button" id="flip-btn">Flip the piece</button></p>
-<h1>{{ p.title }}</h1><p>{{ p.brand }}, size {{ p.size }}, {{ p.get_lane_display }} lane</p><p><b>₦{{ p.price }}</b> plus ₦{{ p.delivery_fee }} delivery. {{ p.stock }} in stock.</p>
+<p><button type="button" id="flip-btn">Flip the piece</button></p></div><div>
+<h1>{{ p.title }}</h1><p>{{ p.brand }}, size {{ p.size }}, {{ p.get_lane_display }} lane</p><p><b>₦{{ p.price|intcomma }}</b> plus ₦{{ p.delivery_fee|intcomma }} delivery. {{ p.stock }} in stock.</p>
 {% if not p.stock %}<p>Sold out.</p>{% elif user.is_authenticated %}<form method="post" action="{% url 'buy' p.pk %}">{% csrf_token %}<button>Pay now</button></form>
-{% else %}<a href="{% url 'login' %}?next={{ request.path }}">Log in to buy</a>{% endif %}</article>{% endblock %}
+{% else %}<a class="btn" href="{% url 'login' %}?next={{ request.path }}">Log in to buy</a>{% endif %}</div></article>{% endblock %}
